@@ -209,7 +209,7 @@ function audio(h) {
     try {
       if (!a.src) { const g = await audioGuardado(h); if (son !== a) return; a.src = g ? sonUrl = URL.createObjectURL(await g.blob()) : h.a }
       $('#linea').hidden = false; await a.play();
-    } catch (e) { if (e.name !== 'AbortError') { a.removeAttribute('src'); avisa(navigator.onLine ? 'No se pudo abrir el audio' : 'Sin internet no se puede oír este himno') } }
+    } catch (e) { if (e.name !== 'AbortError') { a.removeAttribute('src'); a.load(); cara(); $('#linea').hidden = true; avisa(navigator.onLine ? 'No se pudo abrir el audio' : 'Sin internet no se puede oír este himno') } }
   };
 }
 async function guardaAudio(h) {
