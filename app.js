@@ -45,6 +45,7 @@ const FUENTES = { lora: ['Clásica', 'Lora,Georgia,serif'], sis: ['Sencilla', 's
 function aplica() {
   const r = document.documentElement;
   r.style.setProperty('--letra', aj.tam + 'px');
+  r.style.setProperty('--guion', aj.tam >= 44 ? 'auto' : 'manual'); // solo se parten palabras con letra muy grande
   r.style.setProperty('--fl', (FUENTES[aj.fuente] || FUENTES.lora)[1]);
   r.classList.toggle('quieta', !aj.animar);
   if (aj.tema === 'auto') delete r.dataset.tema; else r.dataset.tema = aj.tema;

@@ -96,7 +96,7 @@ mark{background:var(--marca);color:inherit;border-radius:3px}
 .hoja header .n{font-size:52px;text-align:center}
 .hoja h1{font:700 clamp(28px,5.5vw,40px)/1.15 Lora,Georgia,serif;margin:10px 0 0;text-wrap:balance}
 .est{font:var(--letra)/1.55 var(--fl);margin:0 0 1.5em;display:grid;grid-template-columns:min(1.25em,36px) minmax(0,1fr);width:fit-content;max-width:100%;margin-inline:auto}
-.letra{display:grid;grid-template-columns:minmax(0,max-content);justify-content:center;overflow-wrap:break-word;hyphens:auto}
+.letra{display:grid;grid-template-columns:minmax(0,max-content);justify-content:center;overflow-wrap:break-word;hyphens:var(--guion,manual)}
 .hoja h1{overflow-wrap:break-word}
 .letra .est{margin-inline:0;width:auto}
 .est>span{font:min(.95em,30px)/1 Oswald,sans-serif;color:var(--pri);padding-top:.32em}
