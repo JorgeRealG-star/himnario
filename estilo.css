@@ -2,6 +2,7 @@
 @font-face{font-family:Lora;font-weight:700;src:url(fuentes/Lora-Bold.ttf);font-display:swap}
 @font-face{font-family:Lora;font-style:italic;src:url(fuentes/Lora-Italic.ttf);font-display:swap}
 @font-face{font-family:Oswald;src:url(fuentes/Oswald-Regular.ttf);font-display:swap}
+@font-face{font-family:Gotica;font-weight:700;src:url(fuentes/GrenzeGotisch-Bold.ttf);font-display:swap}
 @font-face{font-family:Kalam;src:url(fuentes/Kalam-Regular.ttf);font-display:swap}
 :root{color-scheme:light dark;--laca:#142a40;--laca2:#0c1a29;--oro:#d6b87c;--crema:#f7f0e1;
 --bg:light-dark(#fbf7ee,#0b1520);--sup:light-dark(#f0e8d8,#16263a);--ink:light-dark(#1b2532,#f3ecdd);--sua:light-dark(#5b5d60,#b5b3a8);--ray:light-dark(#e0d5bf,#26384d);
@@ -53,6 +54,32 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .port p{margin:0;font-size:20px;color:#d9d3c3}
 .ley{margin-top:22px!important;font:20px/1.5 Lora,Georgia,serif!important;color:var(--crema)!important}
 .ley b{color:var(--oro);font-weight:700}
+/* portada del Corario */
+.cor-p .caja{min-height:680px;padding-block:44px 84px}.cor-p .tx{max-width:480px;text-align:center}
+.cor-p .foto{object-position:70% 50%}.cor-p .velo{background:linear-gradient(90deg,#080605f7 38%,#080605d9 45%,#08060500 56%),linear-gradient(#0000 76%,#080605b3)}
+.ado{display:block;width:min(270px,70%);height:auto;margin:0 auto 6px}
+.port .got{font:700 clamp(54px,6vw,74px)/1 Gotica,Lora,serif;color:#ecd8a4;margin:0 0 12px;text-wrap:balance}
+.port .cong{font:600 21px/1.4 var(--ui);color:var(--crema)}
+.tit-c{display:flex;align-items:center;justify-content:center;gap:16px;margin:18px 0 16px}.cor-p h1{margin:0;font-size:clamp(42px,5vw,58px)}
+.pal{width:76px;height:auto;flex:none}.esp{transform:scaleX(-1)}
+.port .versos p{font:italic 18px/1.5 Lora,Georgia,serif;color:#e4dccb;margin:0 0 10px;text-wrap:balance}.versos cite{display:block;font:600 16px/1.5 var(--ui);color:var(--oro)}
+.cor-p .ley{margin-top:16px!important}.abre{display:none;--laca:#5e1628;margin:0 0 18px;text-shadow:none}
+/* los dos libros */
+.libros{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 18px}
+.libros a{display:flex;align-items:center;gap:18px;padding:14px 18px;border:1px solid var(--filo);border-radius:18px;background:linear-gradient(var(--sup),var(--bg));color:var(--ink);text-decoration:none;font:700 22px/1.2 Lora,Georgia,serif;box-shadow:var(--som);transition:transform .15s}
+.libros a:hover{background:var(--sup)}.libros a:active{transform:scale(.98)}
+.libros img{width:74px;height:auto;border-radius:3px 6px 6px 3px;box-shadow:0 1px 2px #0006,4px 8px 16px -6px #000a;flex:none}
+.libros small{display:block;margin-top:5px;font:17px/1.3 var(--ui);color:var(--sua)}
+.libros [aria-current]{border-color:var(--pri);box-shadow:inset 0 0 0 2px var(--pri),var(--som)}.libros [aria-current] small{color:var(--pri);font-weight:600}
+.ini.buscando .libros{display:none}
+.gl{font:700 22px/1.25 Lora,Georgia,serif;margin:28px 0 4px;padding-bottom:8px;border-bottom:2px solid var(--filo)}
+.seg.lib{margin:0 0 14px}.seg.lib button{flex:1 1 0;font-size:18px;line-height:1.2}
+/* señales del Corario */
+.rep{font:600 .8em/1 var(--ui);font-style:normal;color:var(--pri);letter-spacing:.04em;white-space:nowrap}
+.nota{font:.75em/1 var(--ui);font-style:normal;color:var(--sua)}
+.voz{display:inline-grid;place-items:center;width:1.5em;height:1.5em;margin-right:.45em;border-radius:50%;font:700 .68em/1 var(--ui);text-indent:0;vertical-align:.12em;color:#fff;background:#7c1f38}.v-h{background:#1d4468}
+.senas{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 24px;margin:0 0 8px;padding:14px 0 0;border-top:1px solid var(--ray);font-size:18px;color:var(--sua)}.senas li{display:flex;align-items:center;gap:8px}.senas .voz{font-size:15px;margin:0;width:26px;height:26px}.senas .rep{font-size:18px}
+.lb{margin:0 0 6px;font-size:18px;color:var(--sua)}.cita{margin:6px 0 0;font:italic 20px/1.4 Lora,serif;color:var(--sua)}
 .busca{position:relative;z-index:2;display:flex;scroll-margin-top:16px;margin:18px 0}
 .ini .busca{margin-top:-34px}.ini.buscando .losetas{display:none}.ini.buscando #res{min-height:100vh}
 .limpia{position:absolute;right:8px;top:9px;width:50px;height:50px;display:grid;place-items:center;border:0;border-radius:12px;background:var(--sup);color:var(--ink)}
@@ -98,7 +125,7 @@ mark{background:var(--marca);color:inherit;border-radius:3px}
 .banda .esc{animation:acerca 40s ease-in-out infinite alternate}
 @keyframes acerca{from{transform:scale(1.001)}to{transform:scale(1.07)}}
 .banda::after{content:"";position:absolute;inset:auto 0 -1px;height:30%;background:linear-gradient(#0000,light-dark(#0000,var(--bg)));border-bottom:2px solid light-dark(#c9a662,#0000)}
-.dtema{display:inline-block;margin-top:14px;padding:9px 20px;border:1px solid var(--filo);border-radius:99px;background:var(--bg);color:var(--ink);text-decoration:none;font-size:17px}
+.dtema{display:inline-block;margin-top:14px;padding:10.5px 20px;border:1px solid var(--filo);border-radius:99px;background:var(--bg);color:var(--ink);text-decoration:none;font-size:17px}
 .enl{margin:14px 0 0;color:var(--sua)}
 .temas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin:16px 0}
 .temas a{border:1px solid var(--oro);box-shadow:var(--som);border-radius:18px;overflow:hidden;color:#fff;text-decoration:none;font:700 20px/1.25 Lora,serif;display:flex;flex-direction:column;transition:transform .2s}
@@ -192,7 +219,7 @@ summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weig
 #lam{display:grid;place-items:center;overflow:hidden;padding:0 4vw;cursor:pointer}
 #lam div{font:700 40px/1.35 Lora,Georgia,serif;text-align:center;max-width:100%}
 #lam .co{font-style:italic;color:#ecd8a4}
-#lam .tit small{display:block;font:1.5em/1.2 Oswald,sans-serif;color:var(--oro)}
+#lam .rep{color:var(--oro)}#lam .nota{color:#d9d3c3}#lam .tit small{display:block;font:1.5em/1.2 Oswald,sans-serif;color:var(--oro)}
 #proyector.quieto{cursor:none}#proyector.quieto .arr,#proyector.quieto .aba{opacity:0}
 #proyector .arr,#proyector .aba{transition:opacity .3s}
 @media(max-width:1000px){.losetas{grid-template-columns:1fr 1fr}.losetas .l-sol{grid-column:1/-1;flex-direction:row;align-items:center;min-height:92px;font-size:24px}}
@@ -203,6 +230,9 @@ summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weig
  .foto{height:270px;object-position:72% 60%;transform-origin:70% 60%}.velo{background:linear-gradient(#0000 110px,#080605 262px)}.port::after{inset:10px 10px 44px}
  .port .caja{min-height:0;padding-block:206px 62px;text-align:center}.port .tx{max-width:none}
  .port h1{font-size:40px;margin-bottom:6px}.port p{font-size:18px}.ley{margin-top:14px!important;font-size:19px!important}
+ .abre{display:flex}
+ .cor-p .caja{min-height:0;padding-block:262px 62px}.cor-p .foto{height:330px;object-position:78% 50%;transform-origin:75% 50%}.cor-p .velo{background:linear-gradient(#0000 200px,#080605 322px)}.port .got{font-size:clamp(44px,13.4vw,60px)}.port .cong{font-size:19px}.port .versos p{font-size:17px}.pal{width:62px}.tit-c{gap:12px;margin:14px 0 12px}
+ .libros{gap:10px}.libros a{flex-direction:column;text-align:center;gap:12px;padding:16px 8px 14px;font-size:20px}.libros img{width:92px}
  .lis{grid-template-columns:1fr}.loseta{padding:16px;gap:12px;min-height:150px;font-size:20px}.barra .anc{display:none}
  dialog{margin:auto 0 0;width:100%;max-width:none;border-width:1px 0 0;border-radius:24px 24px 0 0;padding-bottom:max(24px,env(safe-area-inset-bottom))}dialog[open]{animation:sube .28s cubic-bezier(.2,.8,.3,1)}
  .busca input{font-size:18px}
