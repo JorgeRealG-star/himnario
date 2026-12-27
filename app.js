@@ -48,7 +48,7 @@ const deLibro = n => n > 1000 ? 'r' : 'c', num = n => n % 1000, conLibro = (b, n
 const valido = n => H.has(n), X = n => H.get(n);
 const otro = b => b === 'c' ? 'r' : 'c';
 let favs = lee('favs', []), listas = lee('listas', []);
-const aj = { tam: 24, animar: true, fuente: 'lora', tema: 'auto', repetir: true, ...lee('ajustes', {}) };
+const aj = { tam: 27, animar: true, fuente: 'lora', tema: 'auto', repetir: true, ...lee('ajustes', {}) };
 const FUENTES = { lora: ['Clásica', 'Lora,Georgia,serif'], sis: ['Sencilla', 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'], kalam: ['A mano', 'Kalam,cursive'] };
 
 function aplica() {
@@ -174,8 +174,8 @@ function inicio() {
   const los = (href, c, i, t, p) => `<a class="loseta l-${c}" href="${href}">${ico(i)}<span>${t}<small>${p}</small></span></a>`, f = favs.filter(valido).length;
   V.innerHTML = (libro === 'r' ? portadaCorario() : portada()) + `<div class="caja ini">${caja(buscado, 'Busca un himno')}
 <nav class="libros" aria-label="Himnarios">${Object.entries(LIB).map(([k, x]) => `<a href="${x.casa}" ${k === libro ? 'aria-current="page"' : ''}><img src="libros/${x.img}.webp" alt="" width="420" height="571"><span>${x.t}<small>${k === libro ? 'Abierto ahora' : 'Toca para abrir'}</small></span></a>`).join('')}</nav>
-<nav class="losetas" aria-label="Secciones"><button class="loseta l-sol" data-ac="teclado">${ico('teclas')}<span>Marcar número<small>Si ya sabes cuál es</small></span></button>${los(L.todos, 'crema', 'libro', 'Todos los himnos', 'Del 1 al ' + L.h.length)}${los('#/temas', 'cielo', 'cuadro', 'Por temas', cuantos(TEMAS.lista.length, 'tema'))}${los('#/favoritos', 'rosa', 'cor', 'Favoritos', f ? cuantos(f, 'himno') : 'Los que más te gustan')}${los('#/listas', 'coral', 'lista', 'Mis listas', listas.length ? cuantos(listas.length, 'lista') : 'Para el culto')}</nav><div id="res"></div></div>
-<footer class="pie"><div class="caja"><p>${esc(CONFIG.iglesia)}, ${esc(CONFIG.lugar)}</p><a class="btn" href="#/acerca">${ico('info')}Ayuda e instalación</a></div></footer>`;
+<nav class="losetas" aria-label="Secciones"><button class="loseta l-sol" data-ac="teclado">${ico('teclas')}<span>Marcar número<small>Si ya sabes cuál es</small></span></button>${los(L.todos, 'crema', 'libro', 'Todos los himnos', 'Del 1 al ' + L.h.length)}${los('#/temas', 'cielo', 'cuadro', 'Por temas', cuantos(TEMAS.lista.length, 'tema'))}${los('#/favoritos', 'rosa', 'cor', 'Favoritos', f ? cuantos(f, 'himno') : 'Los que te gustan')}${los('#/listas', 'coral', 'lista', 'Mis listas', listas.length ? cuantos(listas.length, 'lista') : 'Para el culto')}</nav><div id="res"></div></div>
+<footer class="pie"><div class="caja"><p>${esc(CONFIG.iglesia)}, ${esc(CONFIG.lugar)}</p><a class="btn" href="#/acerca">${ico('info')}Ayuda</a></div></footer>`;
   let ya = !!buscado.trim();
   buscador(() => {
     const si = !!buscado.trim(), r = si ? busca(buscado) : [];
@@ -233,7 +233,7 @@ function linea(x) { // voces, repeticiones y avisos, como vienen en el libro
 }
 function senas(h) { // explica las señales que lleva este himno
   const t = h.v.flatMap(v => v[1]).join('\n'), o = [];
-  if (/^\([mh]\) /m.test(t)) o.push(`<span class="voz v-m">M</span>Mujeres`, `<span class="voz v-h">H</span>Hombres`);
+  if (/^\([mh]\) /m.test(t)) o.push(`<span class="voz v-m">M</span>Cantan las mujeres`, `<span class="voz v-h">H</span>Cantan los hombres`);
   if (/(^|[^/])\/\/([^/]|$)/.test(t)) o.push('<b class="rep">// //</b>Se canta dos veces');
   if (/\/{3}/.test(t)) o.push('<b class="rep">///</b>Se canta tres veces');
   return o.length ? `<ul class="senas" aria-label="Señales">${o.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
@@ -259,9 +259,9 @@ function himno(n, lista) {
   const nav = (x, t, c) => x ? `<a class="v-${c}" href="#/himno/${x}${suf(lista)}"><small>${ico(c)}${t}</small>${num(x)}. ${esc(X(x).t)}</a>` : '';
   V.innerHTML = cab(lista ? '#/lista/' + lista.id : origen, N) +
     escena(k0) + `<article class="hoja"><header><p class="lb">${L.t}</p><div class="n">${N}</div><h1>${esc(h.t)}</h1>${h.s ? `<p class="cita">${esc(h.s)}</p>` : ''}<a class="dtema" href="#/tema/${k0}">${esc(TEMAS.nombre(k0))}</a>${lista ? `<p class="enl">${esc(lista.t)}: himno ${lista.n.indexOf(n) + 1} de ${lista.n.length}</p>` : ''}</header>${CONFIG.audios ? (h.a ? `<div class="audio"><button class="btn oye" id="play">${ico('play')}<span>Escuchar</span></button><div id="linea" hidden><input id="pos" type="range" min="0" max="1000" value="0" aria-label="Posición del audio"><output id="tpo">0:00</output></div></div>` : L === LIB.r ? '' : '<p class="av">Este himno todavía no tiene audio.</p>') : ''}
-<div class="letra">${h.v.map(v => bloque(v, v[0] === 'e' && !solo ? ++k : 0)).join('')}</div>${senas(h)}
+${senas(h)}<div class="letra">${h.v.map(v => bloque(v, v[0] === 'e' && !solo ? ++k : 0)).join('')}</div>
 <nav class="sig" aria-label="Otros himnos">${nav(a, 'Anterior', 'atras')}${nav(s, 'Siguiente', 'sig')}</nav></article>
-<div class="barra"><div><button data-fav="${n}" class="${esFav(n) ? 'on' : ''}" aria-pressed="${esFav(n)}">${ico('cor', 'rell')}Favorito</button><button data-ac="alista" data-n="${n}">${ico('lista')}Lista</button><button data-ac="letra" data-n="${n}">${ico('letra')}Letra</button><a class="anc" href="#/proyectar/${n}${suf(lista)}">${ico('pantalla')}Proyectar</a><button data-ac="masop" data-n="${n}">${ico('puntos')}Más</button></div></div>`;
+<div class="barra"><div><button data-fav="${n}" class="${esFav(n) ? 'on' : ''}" aria-pressed="${esFav(n)}">${ico('cor', 'rell')}Favorito</button><button data-ac="alista" data-n="${n}">${ico('lista')}Lista</button><button data-ac="letra" data-n="${n}">${ico('letra')}Tamaño</button><a class="anc" href="#/proyectar/${n}${suf(lista)}">${ico('pantalla')}Proyectar</a><button data-ac="masop" data-n="${n}">${ico('puntos')}Más</button></div></div>`;
   if (CONFIG.audios && h.a) audio(h);
 }
 
@@ -350,15 +350,16 @@ function acerca() {
   document.title = 'Ayuda';
   V.innerHTML = cab() + `<div class="caja pag"><h1>Ayuda</h1><p class="dedica">${leyenda()}</p>
 <p>Esperamos que sea para el provecho y edificación del cuerpo de Cristo: un instrumento más para alabar y glorificar el nombre de Dios.</p>
-<h2>Los dos himnarios</h2><p>En la portada están «Cantos Espirituales» y «Corario». Toca el que quieras abrir. El buscador encuentra himnos de los dos.</p>
+<h2>Los dos himnarios</h2><p>En la portada están «Cantos Espirituales» y «Corario». Toca el que quieras abrir. Al buscar, salen himnos de los dos.</p>
 <h2>Buscar un himno</h2><p>Escribe el nombre o una parte de la letra. Si sabes el número, toca «Marcar número».</p>
 <h2>Guardar tus favoritos</h2><p>Toca el corazón de un himno. Después lo encuentras en «Favoritos».</p>
 <h2>Señales del Corario</h2><p><span class="voz v-m">M</span> cantan las mujeres y <span class="voz v-h">H</span> cantan los hombres. Lo que va entre <b class="rep">// //</b> se canta dos veces, y entre <b class="rep">/// ///</b>, tres.</p>
+<h2>Agrandar la letra</h2><p>Abre un himno, toca «Tamaño» y luego «Más grande».</p>
 <h2>Preparar una lista</h2><p>Entra en «Mis listas», toca «Crear una lista» y agrega los himnos. Al cantar, «Siguiente» te lleva al que sigue.</p>
 <h2>Oír sin internet</h2><p>Abre el himno, toca «Más» y luego «Guardar audio».</p>
-<h2>Tenerlo en el teléfono</h2><p>Se instala desde el navegador y las letras funcionan sin internet después de la primera visita.</p><button class="btn" id="inst" ${instalar ? '' : 'hidden'}>${ico('bajar')}Instalar himnario</button>
-<p><b>Android:</b> abre el menú de Chrome y toca «Instalar aplicación» o «Añadir a pantalla de inicio».<br><b>iPhone:</b> en Safari toca Compartir y luego «Añadir a pantalla de inicio».</p>
-<h2>Proyectar en el culto</h2><p>Abre un himno, toca «Más» y luego «Proyectar». Avanza con las flechas del teclado, la barra espaciadora o tocando la pantalla. Con Esc sales.</p>
+<h2>Tenerlo en el teléfono</h2><p>Así lo abres como cualquier aplicación. Las letras funcionan sin internet.</p><button class="btn" id="inst" ${instalar ? '' : 'hidden'}>${ico('bajar')}Instalar himnario</button>
+<p><b>Android:</b> en Chrome, toca los tres puntos de arriba y luego «Instalar aplicación» o «Añadir a pantalla de inicio».<br><b>iPhone:</b> en Safari toca Compartir y luego «Añadir a pantalla de inicio».</p>
+<h2>Proyectar en el culto</h2><p>Abre un himno, toca «Más» y luego «Proyectar». Para avanzar, toca la pantalla o «Siguiente». Para terminar, toca «Salir».</p>
 <h2>Créditos</h2><p>Basado en la aplicación Cantos Espirituales de Digital Wolf: Derblak, desarrollo; Kuski, arte y base de datos. Todos los himnos pertenecen a sus autores.</p></div>`;
   $('#inst').onclick = async () => { if (!instalar) return; instalar.prompt(); await instalar.userChoice; instalar = null; $('#inst').hidden = true };
 }
@@ -450,10 +451,10 @@ function teclado() {
 function letra(n) {
   const seg = (k, o) => `<div class="seg">${o.map(([v, t, f]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${String(aj[k]) === String(v)}" ${f ? `style="font-family:${esc(f)}"` : ''}>${t}</button>`).join('')}</div>`;
   const v = n ? X(n).li[0] : 'Santo, santo, santo';
-  dialogo('Letra', `<p class="prueba" aria-hidden="true">${esc(v)}</p><div class="tam"><button class="btn cl" data-t="-3"><b style="font-size:19px">A</b>Más chica</button><button class="btn cl" data-t="3"><b style="font-size:30px">A</b>Más grande</button></div>
+  dialogo('Tamaño de la letra', `<p class="prueba" aria-hidden="true">${esc(v)}</p><div class="tam"><button class="btn cl" data-t="-3"><b style="font-size:19px">A</b>Más chica</button><button class="btn cl" data-t="3"><b style="font-size:30px">A</b>Más grande</button></div>
 <fieldset class="opc"><legend>Tipo de letra</legend>${seg('fuente', Object.entries(FUENTES).map(([k, [t, f]]) => [k, t, f]))}</fieldset>
-<fieldset class="opc"><legend>Fondo</legend>${seg('tema', [['claro', 'Claro'], ['noche', 'Noche'], ['auto', 'Automático']])}</fieldset>
-<details class="opc"><summary>Otros ajustes</summary><fieldset class="opc"><legend>Animaciones</legend>${seg('animar', [[true, 'Sí'], [false, 'No']])}</fieldset>
+<fieldset class="opc"><legend>Fondo</legend>${seg('tema', [['claro', 'Claro'], ['noche', 'Noche'], ['auto', 'Como el teléfono']])}</fieldset>
+<details class="opc"><summary>Otros ajustes</summary><fieldset class="opc"><legend>Movimiento en las imágenes</legend>${seg('animar', [[true, 'Sí'], [false, 'No']])}</fieldset>
 <fieldset class="opc"><legend>Al proyectar, repetir el coro tras cada estrofa</legend>${seg('repetir', [[true, 'Sí'], [false, 'No']])}</fieldset></details>
 <button class="btn gran" data-ac="cerrar">${ico('hecho')}Listo</button>`);
   const lim = () => $$('[data-t]', D).forEach(b => b.disabled = b.dataset.t < 0 ? aj.tam <= 18 : aj.tam >= 56);
@@ -470,7 +471,7 @@ function alista(n) {
 async function comparte(titulo, texto, hash) {
   const url = location.href.split('#')[0] + hash;
   if (navigator.share) { try { await navigator.share({ title: titulo, text: texto, url }) } catch (e) { if (e.name !== 'AbortError') avisa('No se pudo compartir') } return }
-  try { await navigator.clipboard.writeText(`${texto}\n${url}`); avisa('Enlace copiado') } catch { avisa('No se pudo copiar el enlace') }
+  try { await navigator.clipboard.writeText(`${texto}\n${url}`); avisa('Enlace copiado. Ya lo puedes pegar') } catch { avisa('No se pudo copiar el enlace') }
 }
 
 document.addEventListener('click', e => {
