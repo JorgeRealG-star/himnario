@@ -116,7 +116,7 @@ const filas = r => `<ol class="lis">${r.map(fila).join('')}</ol>`;
 const cualLibro = b => `<div class="seg lib" role="group" aria-label="Himnario">${Object.keys(LIB).map(k => `<button type="button" data-lib="${k}" aria-pressed="${k === b}">${LIB[k].t}</button>`).join('')}</div>`;
 const cab = (volver = casa(), t = '', num = true) => `<div class="cab"><div class="caja"><a class="volver" data-volver href="${volver}">${ico('atras')}<span>Regresar</span></a><span class="d">${esc(t)}</span>${num ? `<button class="volver num" data-ac="teclado" aria-label="Ir a un número">${ico('teclas')}<span>Número</span></button>` : ''}</div></div>`;
 const vacio = (t, p, b = '') => `<div class="vacio"><b>${t}</b><p>${p}</p>${b}</div>`;
-const caja = (v, t) => `<div class="busca"><label for="q">${ico('lupa')}<input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="Buscar himno por nombre, número o letra" placeholder="${t}" value="${esc(v)}"></label><button type="button" class="limpia" id="qx" aria-label="Borrar lo escrito" ${v ? '' : 'hidden'}>${ico('cerrar')}</button></div>`;
+const caja = (v, t, et = 'Buscar himno por nombre, número o letra') => `<div class="busca"><label for="q">${ico('lupa')}<input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="${et}" placeholder="${t}" value="${esc(v)}"></label><button type="button" class="limpia" id="qx" aria-label="Borrar lo escrito" ${v ? '' : 'hidden'}>${ico('cerrar')}</button></div>`;
 
 function ponFav(n) {
   favs = esFav(n) ? favs.filter(x => x !== n) : [...favs, n];
@@ -174,7 +174,7 @@ function inicio() {
   const los = (href, c, i, t, p) => `<a class="loseta l-${c}" href="${href}">${ico(i)}<span>${t}<small>${p}</small></span></a>`, f = favs.filter(valido).length;
   V.innerHTML = (libro === 'r' ? portadaCorario() : portada()) + `<div class="caja ini">${caja(buscado, 'Busca un himno')}
 <nav class="libros" aria-label="Himnarios">${Object.entries(LIB).map(([k, x]) => `<a href="${x.casa}" ${k === libro ? 'aria-current="page"' : ''}><img src="libros/${x.img}.webp" alt="" width="420" height="571"><span>${x.t}<small>${k === libro ? 'Abierto ahora' : 'Toca para abrir'}</small></span></a>`).join('')}</nav>
-<nav class="losetas" aria-label="Secciones"><button class="loseta l-sol" data-ac="teclado">${ico('teclas')}<span>Marcar número<small>Si ya sabes cuál es</small></span></button>${los(L.todos, 'crema', 'libro', 'Todos los himnos', 'Del 1 al ' + L.h.length)}${los('#/temas', 'cielo', 'cuadro', 'Por temas', cuantos(TEMAS.lista.length, 'tema'))}${los('#/favoritos', 'rosa', 'cor', 'Favoritos', f ? cuantos(f, 'himno') : 'Los que te gustan')}${los('#/listas', 'coral', 'lista', 'Mis listas', listas.length ? cuantos(listas.length, 'lista') : 'Para el culto')}</nav><div id="res"></div></div>
+<nav class="losetas" aria-label="Secciones"><button class="loseta l-sol" data-ac="teclado">${ico('teclas')}<span>Marcar número<small>Si ya sabes cuál es</small></span></button>${los(L.todos, 'crema', 'libro', 'Todos los himnos', 'Del 1 al ' + L.h.length)}${los(libro === 'r' ? '#/temas/corario' : '#/temas', 'cielo', 'cuadro', 'Por temas', cuantos(libro === 'r' ? temasR().length : INDICE.length, 'tema'))}${los('#/favoritos', 'rosa', 'cor', 'Favoritos', f ? cuantos(f, 'himno') : 'Los que te gustan')}${los('#/listas', 'coral', 'lista', 'Mis listas', listas.length ? cuantos(listas.length, 'lista') : 'Para el culto')}</nav><div id="res"></div></div>
 <footer class="pie"><div class="caja"><p>${esc(CONFIG.iglesia)}, ${esc(CONFIG.lugar)}</p><a class="btn" href="#/acerca">${ico('info')}Ayuda</a></div></footer>`;
   let ya = !!buscado.trim();
   buscador(() => {
@@ -190,9 +190,29 @@ function todos() {
   V.innerHTML = cab(vino(/^#\/favoritos/, casa())) + `<div class="caja pag ancha"><h1>${libro === 'r' ? 'Himnos del Corario' : 'Todos los himnos'}</h1>${caja(buscado, 'Nombre, número o letra')}<div id="res"></div></div>`;
   buscador(() => { const r = busca(buscado); $('#res').innerHTML = (buscado.trim() ? `<p class="cuenta" role="status">${cuantos(r.length, 'himno')}</p>` : '') + hallados(r) });
 }
+/* Cantos Espirituales usa el índice de la congregación (indice.js); el Corario, los temas de temas.js. */
+const deR = k => TEMAS.himnos[k].filter(n => n > 1000), temasR = () => TEMAS.lista.filter(k => deR(k).length);
+let filtro = '';
 function temas() {
   document.title = 'Himnos por temas';
-  V.innerHTML = cab() + `<div class="caja pag ancha"><h1>Himnos por temas</h1><div class="temas">${TEMAS.lista.map(k => `<a href="#/tema/${k}" style="background:${TEMAS.color(k)}">${TEMAS.dibujo(k, 1)}<span>${esc(TEMAS.nombre(k))}<small>${cuantos(TEMAS.himnos[k].length, 'himno')}</small></span></a>`).join('')}</div></div>`;
+  V.innerHTML = cab() + `<div class="caja pag ancha"><h1>Himnos por temas</h1>${caja(filtro, 'Busca un tema', 'Buscar un tema')}<div id="res"></div></div>`;
+  const q = $('#q'), x = $('#qx'), pinta = () => {
+    const s = llano(filtro.trim()), g = new Map();
+    for (const t of INDICE) if (llano(t[1]).includes(s)) { const l = llano(t[1])[0].toUpperCase(); g.set(l, [...g.get(l) || [], t]) }
+    $('#res').innerHTML = [...g].map(([l, ts]) => `<h2 class="gl">${l}</h2><ul class="fichas ind">${ts.map(([c, t, k, n]) => `<li><a href="#/indice/${c}">${TEMAS.dibujo(k, 1)}<span class="ti">${resalta(t, s)}<small>${cuantos(n.length, 'himno')}</small></span>${ico('sig')}</a></li>`).join('')}</ul>`).join('') || vacio('No encontré ese tema', 'Prueba con otra palabra.');
+  };
+  q.oninput = () => { filtro = q.value; x.hidden = !filtro; pinta() };
+  x.onclick = () => { q.value = ''; q.oninput(); q.focus() };
+  q.onkeydown = e => { if (e.key === 'Enter') q.blur() };
+  pinta();
+}
+function verIndice([, t, k, n]) {
+  document.title = t;
+  V.innerHTML = cab(vino(/^#\/himno\//, '#/temas')) + escena(k) + `<div class="caja pag ancha"><h1>${esc(t)}</h1>${filas(n.map(x => ({ h: X(x) })))}</div>`;
+}
+function temasCorario() {
+  document.title = 'Corario por temas';
+  V.innerHTML = cab() + `<div class="caja pag ancha"><h1>Corario por temas</h1><div class="temas">${temasR().map(k => `<a href="#/tema/${k}" style="background:${TEMAS.color(k)}">${TEMAS.dibujo(k, 1)}<span>${esc(TEMAS.nombre(k))}<small>${cuantos(deR(k).length, 'himno')}</small></span></a>`).join('')}</div></div>`;
 }
 function favoritos() {
   document.title = 'Favoritos';
@@ -219,7 +239,7 @@ function nuevaLista(n, l) { // crear (con un himno dentro si se da n) o cambiar 
 
 function verTema(k) {
   document.title = TEMAS.nombre(k);
-  V.innerHTML = cab(vino(/^#\/himno\//, '#/temas')) + escena(k) + `<div class="caja pag ancha"><h1>${esc(TEMAS.nombre(k))}</h1>${porLibro(TEMAS.himnos[k].map(n => ({ h: X(n) })), filas)}</div>`;
+  V.innerHTML = cab(vino(/^#\/himno\//, '#/temas/corario')) + escena(k) + `<div class="caja pag ancha"><h1>${esc(TEMAS.nombre(k))}</h1>${filas(deR(k).map(n => ({ h: X(n) })))}</div>`;
 }
 function creaLista(t, n = []) {
   const l = { id: Date.now().toString(36), t: t.slice(0, 60), n };
@@ -252,14 +272,14 @@ const nombre = n => `${num(n)}. ${X(n).t}${deLibro(n) === 'r' ? ' (Corario)' : '
 const suf = l => l ? '?lista=' + l.id : '';
 
 function himno(n, lista) {
-  const h = X(n), k0 = TEMAS.de(n), N = num(n), L = LIB[deLibro(n)]; let k = 0;
+  const h = X(n), k0 = TEMAS.de(n), ts = INDICE.filter(t => t[3].includes(n)), N = num(n), L = LIB[deLibro(n)]; let k = 0;
   const solo = h.v.filter(v => v[0] === 'e').length === 1;
   document.title = `${N}. ${h.t}`;
   const [a, s] = vecinos(n, lista);
   const nav = (x, t, c) => x ? `<a class="v-${c}" href="#/himno/${x}${suf(lista)}"><small>${ico(c)}${t}</small>${num(x)}. ${esc(X(x).t)}</a>` : '';
   V.innerHTML = cab(lista ? '#/lista/' + lista.id : origen, N) +
-    escena(k0) + `<article class="hoja"><header><p class="lb">${L.t}</p><div class="n">${N}</div><h1>${esc(h.t)}</h1>${h.s ? `<p class="cita">${esc(h.s)}</p>` : ''}<a class="dtema" href="#/tema/${k0}">${esc(TEMAS.nombre(k0))}</a>${lista ? `<p class="enl">${esc(lista.t)}: himno ${lista.n.indexOf(n) + 1} de ${lista.n.length}</p>` : ''}</header>${CONFIG.audios ? (h.a ? `<div class="audio"><button class="btn oye" id="play">${ico('play')}<span>Escuchar</span></button><div id="linea" hidden><input id="pos" type="range" min="0" max="1000" value="0" aria-label="Posición del audio"><output id="tpo">0:00</output></div></div>` : L === LIB.r ? '' : '<p class="av">Este himno todavía no tiene audio.</p>') : ''}
-${senas(h)}<div class="letra">${h.v.map(v => bloque(v, v[0] === 'e' && !solo ? ++k : 0)).join('')}</div>
+    escena(k0) + `<article class="hoja"><header><p class="lb">${L.t}</p><div class="n">${N}</div><h1>${esc(h.t)}</h1>${h.s ? `<p class="cita">${esc(h.s)}</p>` : ''}${n > 1000 ? `<a class="dtema" href="#/tema/${k0}">${esc(TEMAS.nombre(k0))}</a>` : ''}${lista ? `<p class="enl">${esc(lista.t)}: himno ${lista.n.indexOf(n) + 1} de ${lista.n.length}</p>` : ''}</header>${CONFIG.audios ? (h.a ? `<div class="audio"><button class="btn oye" id="play">${ico('play')}<span>Escuchar</span></button><div id="linea" hidden><input id="pos" type="range" min="0" max="1000" value="0" aria-label="Posición del audio"><output id="tpo">0:00</output></div></div>` : L === LIB.r ? '' : '<p class="av">Este himno todavía no tiene audio.</p>') : ''}
+${senas(h)}<div class="letra">${h.v.map(v => bloque(v, v[0] === 'e' && !solo ? ++k : 0)).join('')}</div>${ts.length ? `<section class="sust"><h2>${ts.length > 1 ? 'Temas' : 'Tema'} de este himno</h2><div>${ts.map(t => `<a class="dtema" href="#/indice/${t[0]}">${esc(t[1])}</a>`).join('')}</div></section>` : ''}
 <nav class="sig" aria-label="Otros himnos">${nav(a, 'Anterior', 'atras')}${nav(s, 'Siguiente', 'sig')}</nav></article>
 <div class="barra"><div><button data-fav="${n}" class="${esFav(n) ? 'on' : ''}" aria-pressed="${esFav(n)}">${ico('cor', 'rell')}Favorito</button><button data-ac="alista" data-n="${n}">${ico('lista')}Lista</button><button data-ac="letra" data-n="${n}">${ico('letra')}Tamaño</button><a class="anc" href="#/proyectar/${n}${suf(lista)}">${ico('pantalla')}Proyectar</a><button data-ac="masop" data-n="${n}">${ico('puntos')}Más</button></div></div>`;
   if (CONFIG.audios && h.a) audio(h);
@@ -352,6 +372,7 @@ function acerca() {
 <p>Esperamos que sea para el provecho y edificación del cuerpo de Cristo: un instrumento más para alabar y glorificar el nombre de Dios.</p>
 <h2>Los dos himnarios</h2><p>En la portada están «Cantos Espirituales» y «Corario». Toca el que quieras abrir. Al buscar, salen himnos de los dos.</p>
 <h2>Buscar un himno</h2><p>Escribe el nombre o una parte de la letra. Si sabes el número, toca «Marcar número».</p>
+<h2>Buscar por tema</h2><p>Toca «Por temas». Ahí están en orden de la A a la Z: bautismo, bodas, funerales y más.</p>
 <h2>Guardar tus favoritos</h2><p>Toca el corazón de un himno. Después lo encuentras en «Favoritos».</p>
 <h2>Señales del Corario</h2><p><span class="voz v-m">M</span> cantan las mujeres y <span class="voz v-h">H</span> cantan los hombres. Lo que va entre <b class="rep">// //</b> se canta dos veces, y entre <b class="rep">/// ///</b>, tres.</p>
 <h2>Agrandar la letra</h2><p>Abre un himno, toca «Tamaño» y luego «Más grande».</p>
@@ -514,23 +535,24 @@ function muestra() {
   if (a === 'proyectar' && valido(n)) { callaAudio(); antes = null; enciende(true); if (!V.querySelector('.hoja')) himno(n, lis); callaAudio(); return proyecta(n, lis) }
   cierraPr(); callaAudio(); enciende(a === 'himno'); yendo = ordenando = false;
   origen = ['himno', 'agregar', 'acerca'].includes(a) ? history.state?.origen || LIB[deLibro(n)].casa : location.hash || '#/';
-  libro = a === 'corario' || (a === 'todos' && b === 'corario') || (a === 'himno' && n > 1000) ? 'r' : a === '' || a === 'todos' || a === 'himno' ? 'c' : libro;
-  const tema = a === 'tema' && TEMAS.lista.includes(b) ? b : null;
-  colores(a === 'himno' && valido(n) ? TEMAS.de(n) : tema || (libro === 'r' ? 'r' : null));
+  libro = a === 'corario' || a === 'tema' || (['todos', 'temas'].includes(a) && b === 'corario') || (a === 'himno' && n > 1000) ? 'r' : ['', 'todos', 'himno', 'temas', 'indice'].includes(a) ? 'c' : libro;
+  const tema = a === 'tema' && temasR().includes(b) ? b : null, ind = a === 'indice' && INDICE.find(t => t[0] === b);
+  colores(a === 'himno' && valido(n) ? TEMAS.de(n) : ind ? ind[2] : tema || (libro === 'r' ? 'r' : null));
   const u = listas.find(x => x.id === b);
   if (a === 'himno' && valido(n)) himno(n, lis);
   else if (tema) verTema(tema);
+  else if (ind) verIndice(ind);
   else if (a === 'lista' && u) verLista(u);
   else if (a === 'agregar' && u) agregar(u);
   else if (a === 'todos') todos();
   else if (a === 'favoritos') favoritos();
   else if (['listas', 'lista', 'agregar'].includes(a)) misListas();
-  else if (['temas', 'tema'].includes(a)) temas();
+  else if (['temas', 'tema', 'indice'].includes(a)) libro === 'r' ? temasCorario() : temas();
   else if (a === 'compartida') compartida(p);
   else if (a === 'acerca') acerca();
   else inicio();
   const inicial = antes === null; antes = c;
-  scrollTo(0, ['', 'corario', 'todos', 'favoritos', 'listas', 'temas', 'tema', 'lista'].includes(a) ? alto[c] || 0 : 0);
+  scrollTo(0, ['', 'corario', 'todos', 'favoritos', 'listas', 'temas', 'tema', 'indice', 'lista'].includes(a) ? alto[c] || 0 : 0);
   if (!inicial) V.focus({ preventScroll: true });
 }
 
